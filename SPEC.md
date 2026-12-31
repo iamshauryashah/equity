@@ -59,7 +59,7 @@ Approved by the product owner, December 2026. The product name is EquiVoice and 
 - No search, export, filters or analytics in MVP.
 
 ## User experience and identity
-- Primary name EquiVoice, tagline “Speak freely. Decide fairly.”
+- Primary name EquiVoice, tagline “Speak Freely. Decide with Equity.”
 - Homepage empty state exact copy: “Bring a topic to the table, share perspectives and reach an equitable decision.”
 - If an open Topic exists, show it first; Past Topics always accessible.
 - Tile on the Shaurya's Websites landing page is Admin-only, with same copy, branding and three-dot emblem; navigation square likewise.
