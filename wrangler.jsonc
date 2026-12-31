@@ -7,5 +7,5 @@
  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
  "routes": [{"pattern":"equity.shauryaswebsites.com","custom_domain":true}],
  "services": [{"binding":"AUTH_SERVICE","service":"user-management"}],
- "d1_databases": [{"binding":"DB","database_name":"equivoice-db","database_id":"REPLACE_WITH_D1_DATABASE_ID","migrations_dir":"migrations"}]
+ "d1_databases": [{"binding":"DB","database_name":"equivoice-db","database_id":"0c50ea0d-8517-4889-9364-9826eb3f2da0","migrations_dir":"migrations"}]
 }
