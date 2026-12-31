@@ -40,7 +40,14 @@ async function act(operation){
   finally{working=false}
 }
 async function reload(){
+  const previousId=state?.topic?.id||null;
   const loaded=await api("/api/state");state=loaded;
+  if(mode==="home"&&previousId&&!loaded.topic){
+    try{
+      expandedDetail=await api("/api/history/"+previousId);
+      expandedId=previousId;mode="history";await loadHistory();return;
+    }catch{expandedDetail=null;expandedId=null}
+  }
   if(mode==="home")render();
 }
 function date(value){return value?new Date(value).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):""}
