@@ -328,7 +328,7 @@ historyToggle.addEventListener("click",()=>act(async()=>{
   if(mode==="history"){mode="home";render()}else{mode="history";await loadHistory()}
 }));
 window.addEventListener("shaurya:auth-changed",()=>location.reload());
-window.addEventListener("focus",()=>{if(!working&&mode==="home"&&!savePending&&document.activeElement?.tagName!=="INPUT")reload().catch(()=>{})});
+window.addEventListener("focus",()=>{if(!working&&mode==="home"&&!savePending&&!document.activeElement?.matches("input,textarea"))reload().catch(()=>{})});
 setInterval(()=>{
   if(working||mode!=="home"||document.activeElement?.matches("input,textarea")||savePending>0)return;
   reload().catch(()=>{});
