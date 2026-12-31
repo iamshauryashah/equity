@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS topics (
  phase TEXT NOT NULL CHECK (phase IN ('options','voting','completed','cancelled')),
  opened_at TEXT NOT NULL,
  closed_at TEXT,
- participant_count INTEGER NOT NULL CHECK (participant_count > 0),
+ participant_count INTEGER CHECK (participant_count IS NULL OR participant_count > 0),
  options_round INTEGER NOT NULL DEFAULT 0
 );
 CREATE UNIQUE INDEX IF NOT EXISTS one_open_topic ON topics ((1)) WHERE phase IN ('options','voting');
