@@ -327,7 +327,13 @@ function renderHistory(){
 historyToggle.addEventListener("click",()=>act(async()=>{
   if(mode==="history"){mode="home";render()}else{mode="history";await loadHistory()}
 }));
-window.addEventListener("shaurya:auth-changed",()=>location.reload());
+// Initial widget hydration is not a login transition.
+let accountId=null;
+window.addEventListener("shaurya:auth-changed",e=>{
+  const user=e.detail?.user;
+  if(!user?.id||user.isAdmin!==true||(accountId!==null&&accountId!==user.id)){location.reload();return;}
+  accountId=user.id;
+});
 window.addEventListener("focus",()=>{if(!working&&mode==="home"&&!savePending&&!document.activeElement?.matches("input,textarea"))reload().catch(()=>{})});
 setInterval(()=>{
   if(working||mode!=="home"||document.activeElement?.matches("input,textarea")||savePending>0)return;
