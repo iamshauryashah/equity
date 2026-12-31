@@ -7,6 +7,7 @@ import handler from "../src/index.js";
 function database(){
   const sqlite=new DatabaseSync(":memory:");
   sqlite.exec(readFileSync(new URL("../migrations/0001_initial.sql",import.meta.url),"utf8"));
+  let batchQueue=Promise.resolve();
   const wrap=(stmt,args=[])=>({
     bind(...next){return wrap(stmt,next)},
     async first(){return sqlite.prepare(stmt).get(...args)||null},
@@ -16,13 +17,19 @@ function database(){
   return {
     prepare(stmt){return wrap(stmt)},
     async batch(statements){
-      sqlite.exec("BEGIN");
-      try{
-        const result=[];
-        for(const statement of statements)result.push(await statement.run());
-        sqlite.exec("COMMIT");
-        return result;
-      }catch(err){sqlite.exec("ROLLBACK");throw err}
+      // Real D1 batches execute as atomic transactions and serialize competing writes.
+      // Preserve that behavior in our in-memory adapter to test request races.
+      const work=async()=>{
+        sqlite.exec("BEGIN");
+        try{
+          const result=[];
+          for(const statement of statements)result.push(await statement.run());
+          sqlite.exec("COMMIT");
+          return result;
+        }catch(err){sqlite.exec("ROLLBACK");throw err}
+      };
+      batchQueue=batchQueue.then(work,work);
+      return batchQueue;
     },
     raw:sqlite
   };
