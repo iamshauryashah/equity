@@ -19,6 +19,13 @@ async function authGet(env,path,request) {
   if(!response.ok) throw new Error("Auth response "+response.status);
   return response.json();
 }
+function deniedPage(response) {
+  const guest=response.status===401;
+  const headline=guest?"Sign in to EquiVoice":"EquiVoice is available to Administrators";
+  const copy=guest?"Use your Shaurya's Websites account to continue.":"Your account does not currently have access to EquiVoice.";
+  const body='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>EquiVoice · Access</title><style>body{font:16px system-ui,sans-serif;background:#faf9fc;color:#302d3b;margin:0;min-height:100vh;display:grid;place-items:center}main{padding:34px;text-align:center;max-width:490px}h1{color:#6357a3}p{color:#686476;line-height:1.6}.button{padding:12px 18px;background:#6357a3;color:white;border:0;border-radius:12px;cursor:pointer}a{color:#6357a3}</style></head><body><main><h1>'+headline+'</h1><p>'+copy+'</p>'+(guest?'<p>Open the account button at the top of this page to sign in.</p>':'')+'<p><a href="https://www.shauryaswebsites.com/">Back to Shaurya&#39;s Websites</a></p></main><script defer data-account-theme="light" data-account-accent="#8075BA" src="https://auth.shauryaswebsites.com/widget.js"></script><script defer data-nav-theme="light" data-nav-accent="#8075BA" src="https://navigation.shauryaswebsites.com/launcher.js"></script></body></html>';
+  return new Response(body,{status:response.status,headers:securityHeaders("text/html; charset=utf-8")});
+}
 async function authorize(env,request) {
   try {
     const [decision,me]=await Promise.all([
@@ -209,7 +216,10 @@ export default {
   async fetch(request,env){
     const url=new URL(request.url),method=request.method;
     const identity=await authorize(env,request);
-    if(identity.error)return identity.error;
+    if(identity.error){
+      if((url.pathname==="/"||url.pathname==="/index.html")&&(identity.error.status===401||identity.error.status===403))return deniedPage(identity.error);
+      return identity.error;
+    }
     if(!env.DB)return fail("EquiVoice database is not configured",503);
     const userId=identity.userId,db=env.DB;
     if(!["GET","HEAD"].includes(method)){
