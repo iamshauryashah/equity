@@ -122,6 +122,9 @@ test("One refusal ends cancellation proposal but not Topic; unanimous consent re
   assert.equal(topics[0].phase,"cancelled");
   const detail=(await f.request("alice","/api/history/"+topics[0].id)).body;
   assert.equal("options" in detail,false);
+  assert.equal("participants" in detail,false);
+  assert.equal(f.db.raw.prepare("SELECT participant_count AS n FROM topics WHERE id=?").get(topics[0].id).n,null);
+  assert.equal(f.db.raw.prepare("SELECT COUNT(*) AS n FROM cancellations").get().n,0);
   assert.equal(f.db.raw.prepare("SELECT count(*) AS n FROM options").get().n,0);
   assert.equal(f.db.raw.prepare("SELECT count(*) AS n FROM participants").get().n,0);
 });
@@ -130,4 +133,23 @@ test("Revocation blocks current participation even when roster remains frozen",a
   f.admins.splice(f.admins.indexOf("bob"),1);
   assert.equal((await f.request("bob","/api/state")).status,403);
   assert.equal((await f.post("bob","/api/options",{title:"no"})).status,403);
+});
+
+test("Concurrent seal requests cannot double-count an allocated ballot",async()=>{
+  const f=fixture(["alice","bob"]);
+  await f.post("alice","/api/topics",{title:"Choose again"});
+  await f.post("alice","/api/options",{title:"A"});
+  await f.post("bob","/api/options",{title:"B"});
+  await f.post("alice","/api/options/complete");
+  await f.post("bob","/api/options/complete");
+  const ballot=(await f.request("alice","/api/state")).body;
+  const first=ballot.options[0].id;
+  await f.request("alice","/api/ballot","PUT",{allocations:[{optionId:first,votes:3}]});
+  const [one,two]=await Promise.all([
+    f.post("alice","/api/ballot/seal"),
+    f.post("alice","/api/ballot/seal")
+  ]);
+  assert.deepEqual([one.status,two.status].sort(),[200,409]);
+  const results=f.db.raw.prepare("SELECT COALESCE(SUM(votes),0) AS votes FROM options").get();
+  assert.equal(results.votes,3);
 });
