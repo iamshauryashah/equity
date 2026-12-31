@@ -174,10 +174,20 @@ function setAllocated(id,next){
 }
 function dotButton(option,index){
   const current=allocated(option.id),remaining=3-countAllocated(),filled=index<current;
-  const dot=button(filled?"✓":"+",
-    ()=>{const votes=allocated(option.id);if(filled){setAllocated(option.id,votes-1)}else if(3-countAllocated()>0){setAllocated(option.id,votes+1)}},
-    "dot-btn"+(filled?" filled":""));
-  dot.setAttribute("aria-label",(filled?"Remove a vote from ":"Place a vote for ")+option.title);
+  const dot=button(filled?"✓":"+",()=>{
+    const focused=document.activeElement===dot;
+    const votes=allocated(option.id);
+    if(filled)setAllocated(option.id,votes-1);
+    else if(3-countAllocated()>0)setAllocated(option.id,votes+1);
+    if(focused){
+      const candidates=Array.from(content.querySelectorAll(".dot-btn")).filter(b=>b.dataset.optionId===option.id&&!b.disabled);
+      const target=candidates.find(b=>b.dataset.dotIndex===String(index))||candidates[candidates.length-1];
+      target?.focus({preventScroll:true});
+    }
+  },"dot-btn"+(filled?" filled":""));
+  dot.dataset.optionId=option.id;dot.dataset.dotIndex=String(index);
+  dot.setAttribute("aria-pressed",String(filled));
+  dot.setAttribute("aria-label",(filled?"Remove a dot from ":"Place a dot for ")+option.title+", position "+(index+1)+" of 3");
   dot.title=dot.getAttribute("aria-label");dot.disabled=!filled&&remaining===0;
   return dot;
 }
@@ -214,7 +224,7 @@ function renderBallot(){
     await saveQueue;
     if(countAllocated()!==3)throw new Error("Allocate all three dots before sealing");
     const result=await api("/api/ballot/seal","POST",{});
-    state=result.state;mode="sealed";render();
+    state=result.state;mode="sealed";render();content.focus({preventScroll:true});
   }),"button full");
   seal.disabled=remaining!==0;
   add(card,seal,el("div","small center muted","Once sealed, your ballot cannot be changed."));
