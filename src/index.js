@@ -175,6 +175,7 @@ async function sealBallot(db,userId){
     db.prepare("DELETE FROM drafts WHERE topic_id=? AND user_id=? AND "+guard).bind(t.id,userId,t.id,userId,token),
     db.prepare("UPDATE participants SET seal_token=NULL WHERE topic_id=? AND user_id=? AND seal_token=?").bind(t.id,userId,token),
     db.prepare("UPDATE topics SET phase='completed',closed_at=? WHERE id=? AND phase='voting' AND NOT EXISTS(SELECT 1 FROM participants WHERE topic_id=? AND sealed=0)").bind(new Date().toISOString(),t.id,t.id),
+    db.prepare("DELETE FROM participants WHERE topic_id=? AND EXISTS(SELECT 1 FROM topics WHERE id=? AND phase='completed')").bind(t.id,t.id),
     db.prepare("UPDATE cancellations SET status='expired' WHERE topic_id=? AND status='open' AND EXISTS(SELECT 1 FROM topics WHERE id=? AND phase='completed')").bind(t.id,t.id),
     db.prepare("DELETE FROM cancellation_responses WHERE cancellation_id IN(SELECT id FROM cancellations WHERE topic_id=? AND status='expired')").bind(t.id),
     db.prepare("DELETE FROM cancellations WHERE topic_id=? AND EXISTS(SELECT 1 FROM topics WHERE id=? AND phase='completed')").bind(t.id,t.id)
