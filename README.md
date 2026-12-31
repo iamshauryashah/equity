@@ -1,6 +1,6 @@
 # EquiVoice
 
-**Speak freely. Decide fairly.**
+**Speak Freely. Decide with Equity.**
 
 EquiVoice is an administrator-only, privacy-conscious, dot-voting experience on Shaurya's Websites.
 
