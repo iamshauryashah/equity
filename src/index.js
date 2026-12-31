@@ -91,11 +91,12 @@ async function getState(db,userId){
 }
 async function archive(db){
   const result=await db.prepare("SELECT id,title,phase,opened_at AS openedAt,closed_at AS closedAt,participant_count AS participants FROM topics WHERE phase IN ('completed','cancelled') ORDER BY closed_at DESC,id DESC LIMIT 100").all();
-  return result.results||[];
+  return (result.results||[]).map(t=>t.phase==='cancelled'?{id:t.id,title:t.title,phase:t.phase,openedAt:t.openedAt,closedAt:t.closedAt}:t);
 }
 async function archivedTopic(db,id){
   const t=await db.prepare("SELECT id,title,phase,opened_at AS openedAt,closed_at AS closedAt,participant_count AS participants FROM topics WHERE id=? AND phase IN ('completed','cancelled')").bind(id).first();
   if(!t)return null;
+  if(t.phase==="cancelled")delete t.participants;
   if(t.phase==="completed"){
     t.options=(await db.prepare("SELECT id,title,description,votes FROM options WHERE topic_id=? ORDER BY votes DESC, title COLLATE NOCASE, id").bind(id).all()).results||[];
   }
@@ -175,7 +176,8 @@ async function sealBallot(db,userId){
     db.prepare("UPDATE participants SET seal_token=NULL WHERE topic_id=? AND user_id=? AND seal_token=?").bind(t.id,userId,token),
     db.prepare("UPDATE topics SET phase='completed',closed_at=? WHERE id=? AND phase='voting' AND NOT EXISTS(SELECT 1 FROM participants WHERE topic_id=? AND sealed=0)").bind(new Date().toISOString(),t.id,t.id),
     db.prepare("UPDATE cancellations SET status='expired' WHERE topic_id=? AND status='open' AND EXISTS(SELECT 1 FROM topics WHERE id=? AND phase='completed')").bind(t.id,t.id),
-    db.prepare("DELETE FROM cancellation_responses WHERE cancellation_id IN(SELECT id FROM cancellations WHERE topic_id=? AND status='expired')").bind(t.id)
+    db.prepare("DELETE FROM cancellation_responses WHERE cancellation_id IN(SELECT id FROM cancellations WHERE topic_id=? AND status='expired')").bind(t.id),
+    db.prepare("DELETE FROM cancellations WHERE topic_id=? AND EXISTS(SELECT 1 FROM topics WHERE id=? AND phase='completed')").bind(t.id,t.id)
   ];
   const results=await db.batch(statements);
   if(!changes(results[0]))return fail("Allocate all three dots before sealing, or this ballot is already sealed",409);
@@ -201,12 +203,13 @@ async function respondCancellation(db,userId,body){
   const statements=[
     db.prepare("INSERT OR IGNORE INTO cancellation_responses(cancellation_id,user_id,choice) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM cancellations c JOIN topics t ON c.topic_id=t.id JOIN participants p ON p.topic_id=t.id WHERE c.id=? AND c.status='open' AND t.phase IN ('options','voting') AND p.user_id=?)").bind(cancel.id,userId,choice,cancel.id,userId),
     db.prepare("UPDATE cancellations SET status='rejected' WHERE id=? AND status='open' AND EXISTS(SELECT 1 FROM cancellation_responses WHERE cancellation_id=? AND choice='continue')").bind(cancel.id,cancel.id),
-    db.prepare("UPDATE topics SET phase='cancelled',closed_at=? WHERE id=? AND phase IN ('options','voting') AND EXISTS(SELECT 1 FROM cancellations WHERE id=? AND status='open') AND NOT EXISTS(SELECT 1 FROM cancellation_responses WHERE cancellation_id=? AND choice='continue') AND (SELECT COUNT(*) FROM cancellation_responses WHERE cancellation_id=? AND choice='consent')=participant_count").bind(now,t.id,cancel.id,cancel.id,cancel.id),
+    db.prepare("UPDATE topics SET phase='cancelled',closed_at=?,participant_count=NULL WHERE id=? AND phase IN ('options','voting') AND EXISTS(SELECT 1 FROM cancellations WHERE id=? AND status='open') AND NOT EXISTS(SELECT 1 FROM cancellation_responses WHERE cancellation_id=? AND choice='continue') AND (SELECT COUNT(*) FROM cancellation_responses WHERE cancellation_id=? AND choice='consent')=participant_count").bind(now,t.id,cancel.id,cancel.id,cancel.id),
     db.prepare("UPDATE cancellations SET status='cancelled' WHERE id=? AND status='open' AND EXISTS(SELECT 1 FROM topics WHERE id=? AND phase='cancelled')").bind(cancel.id,t.id),
     db.prepare("DELETE FROM drafts WHERE topic_id=? AND EXISTS(SELECT 1 FROM topics WHERE id=? AND phase='cancelled')").bind(t.id,t.id),
     db.prepare("DELETE FROM options WHERE topic_id=? AND EXISTS(SELECT 1 FROM topics WHERE id=? AND phase='cancelled')").bind(t.id,t.id),
     db.prepare("DELETE FROM participants WHERE topic_id=? AND EXISTS(SELECT 1 FROM topics WHERE id=? AND phase='cancelled')").bind(t.id,t.id),
-    db.prepare("DELETE FROM cancellation_responses WHERE cancellation_id=? AND EXISTS(SELECT 1 FROM cancellations WHERE id=? AND status IN ('rejected','cancelled'))").bind(cancel.id,cancel.id)
+    db.prepare("DELETE FROM cancellation_responses WHERE cancellation_id=? AND EXISTS(SELECT 1 FROM cancellations WHERE id=? AND status IN ('rejected','cancelled'))").bind(cancel.id,cancel.id),
+    db.prepare("DELETE FROM cancellations WHERE id=? AND status IN ('rejected','cancelled')").bind(cancel.id)
   ];
   const results=await db.batch(statements);
   if(!changes(results[0]))return fail("Your response was already recorded, or the proposal closed",409);
