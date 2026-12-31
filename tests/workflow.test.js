@@ -103,6 +103,7 @@ test("Options are anonymous before ballot, duplicates separate, draft resumes, i
   assert.equal(result.options.length,3);
   assert.equal(result.options.filter(o=>o.title==="Italian").length,2);
   assert.equal(f.db.raw.prepare("SELECT COUNT(*) AS n FROM drafts").get().n,0);
+  assert.equal(f.db.raw.prepare("SELECT COUNT(*) AS n FROM participants").get().n,0);
 });
 test("All-complete with one option resets completion, without deleting suggestion",async()=>{
   const f=fixture();
