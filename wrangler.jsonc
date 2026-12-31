@@ -5,7 +5,6 @@
  "compatibility_date": "2026-12-01",
  "workers_dev": false,
  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
- "routes": [{"pattern":"equity.shauryaswebsites.com","custom_domain":true}],
  "services": [{"binding":"AUTH_SERVICE","service":"user-management"}],
  "d1_databases": [{"binding":"DB","database_name":"equivoice-db","database_id":"0c50ea0d-8517-4889-9364-9826eb3f2da0","migrations_dir":"migrations"}]
 }
