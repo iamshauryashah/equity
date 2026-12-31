@@ -2,7 +2,7 @@ const content = document.getElementById("content");
 const historyToggle = document.getElementById("history-toggle");
 const toast = document.getElementById("toast");
 let state=null,archive=[],mode="home",expandedId=null,expandedDetail=null,working=false;
-let saveQueue=Promise.resolve(),saving=0,toastTimer=null,formMode="none",editingId=null;
+let saveQueue=Promise.resolve(),saveVersion=0,savePending=0,toastTimer=null,formMode="none",editingId=null;
 
 function el(tag,cls="",text=null){
   const node=document.createElement(tag);
@@ -165,11 +165,11 @@ function setAllocated(id,next){
   if(next<=0)map.delete(id);else map.set(id,next);
   state.draft=[...map].map(([optionId,votes])=>({optionId,votes}));
   render();
-  const snapshot=state.draft.map(x=>({...x})),sequence=++saving;
+  const snapshot=state.draft.map(x=>({...x})),sequence=++saveVersion;savePending++;
   const status=document.getElementById("save-status");if(status)status.textContent="Saving…";
-  saveQueue=saveQueue.catch(()=>{}).then(()=>api("/api/ballot","PUT",{allocations:snapshot}));
+  saveQueue=saveQueue.catch(()=>{}).then(()=>api("/api/ballot","PUT",{allocations:snapshot})).finally(()=>{savePending--});
   saveQueue.then(()=>{
-    if(sequence===saving){const current=document.getElementById("save-status");if(current)current.textContent="Saved"}
+    if(sequence===saveVersion){const current=document.getElementById("save-status");if(current)current.textContent="Saved"}
   }).catch(error=>{say("Unable to save your votes: "+error.message)});
 }
 function dotButton(option,index){
@@ -311,9 +311,9 @@ historyToggle.addEventListener("click",()=>act(async()=>{
   if(mode==="history"){mode="home";render()}else{mode="history";await loadHistory()}
 }));
 window.addEventListener("shaurya:auth-changed",()=>location.reload());
-window.addEventListener("focus",()=>{if(!working&&mode==="home"&&!saving&&document.activeElement?.tagName!=="INPUT")reload().catch(()=>{})});
+window.addEventListener("focus",()=>{if(!working&&mode==="home"&&!savePending&&document.activeElement?.tagName!=="INPUT")reload().catch(()=>{})});
 setInterval(()=>{
-  if(working||mode!=="home"||document.activeElement?.matches("input,textarea")||saving>0)return;
+  if(working||mode!=="home"||document.activeElement?.matches("input,textarea")||savePending>0)return;
   reload().catch(()=>{});
 },16000);
 act(async()=>{await reload()}).catch(()=>{});
