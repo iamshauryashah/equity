@@ -42,6 +42,39 @@ async function authorize(env,request) {
     return {userId:me.id};
   } catch {return {error:fail("Access permissions are temporarily unavailable",503)}}
 }
+// Read the current purpose and principles from the approved GitHub SPEC.
+// This is server-side so the modal never navigates to GitHub. On an outage,
+// fall back to the checked-in snapshot generated from the same source.
+async function readPrinciples(request,env){
+  try{
+    const upstream=await fetch("https://raw.githubusercontent.com/iamshauryashah/equity/main/SPEC.md",{
+      headers:{"Accept":"text/plain","User-Agent":"EquiVoice-Principles"},
+      cf:{cacheTtl:300,cacheEverything:true}
+    });
+    if(!upstream.ok)throw new Error("GitHub unavailable");
+    const markdown=await upstream.text();
+    if(markdown.length>100000)throw new Error("Unexpectedly large specification");
+    const lines=markdown.split(/\r?\n/);
+    const start=lines.findIndex(line=>/^## Purpose and principles\s*$/i.test(line.trim()));
+    if(start<0)throw new Error("Principles section missing");
+    const items=[];
+    for(let i=start+1;i<lines.length;i++){
+      if(/^##\s/.test(lines[i]))break;
+      if(lines[i].startsWith("- ")){
+        const principle=lines[i].slice(2).trim().replace(/^“|”$/g,"");
+        if(principle)items.push(principle);
+      }
+    }
+    if(!items.length)throw new Error("Empty principles section");
+    return json({title:"Purpose and Principles",items});
+  }catch{
+    if(!env.ASSETS)return fail("Principles temporarily unavailable",503);
+    const fallback=await env.ASSETS.fetch(new Request(new URL("/principles.json",request.url)));
+    if(!fallback.ok)return fail("Principles temporarily unavailable",503);
+    const headers=securityHeaders("application/json; charset=utf-8");
+    return new Response(fallback.body,{status:200,headers});
+  }
+}
 async function adminRoster(env,request){
   const ids=new Set();
   for(let page=0;page<10000;page++){
@@ -234,6 +267,7 @@ export default {
       if(request.headers.get("Origin")!==url.origin)return fail("Same-origin request required",403);
     }
     try{
+      if(url.pathname==="/api/principles"&&method==="GET")return readPrinciples(request,env);
       if(url.pathname==="/api/state"&&method==="GET")return json(await getState(db,userId));
       if(url.pathname==="/api/history"&&method==="GET")return json({topics:await archive(db)});
       const detail=/^\/api\/history\/([a-f0-9-]{36})$/.exec(url.pathname);
