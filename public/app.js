@@ -119,7 +119,7 @@ function renderEmpty(){
   clear();
   const box=panel();
   box.classList.add("center");
-  add(box,journey(0),voiceIcon(),para("Bring a topic to the table, share perspectives and reach an equitable decision.","empty-copy"),
+  add(box,journey(0),voiceIcon(),
     button("+ Create a Topic",()=>{mode="create";render()},"button full"));
   add(content,box);
 }
