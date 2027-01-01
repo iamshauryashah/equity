@@ -3,7 +3,6 @@
   "source": "https://github.com/iamshauryashah/equity/blob/main/SPEC.md",
   "items": [
     "Everyone should feel empowered to express their preferences, and no one should be disadvantaged by who they are when a collective decision is made.",
-    "We are encouraging expression without apprehension. Anonymity is the mechanism, not the purpose. Equity is the purpose.",
     "Constitution-inspired respect for freedom of expression, equal protection and individual liberty.",
     "Celebrate expression, not outcomes. Every participant's voice matters independently of the outcome.",
     "Inclusive participation over speed; no deadlines, forced completion, vote delegation or unilateral overrides.",
@@ -11,5 +10,6 @@
     "Facilitates preferences, not manufactures them: no defaults, favored option styling or implied winners.",
     "Administrative authority over the platform must not grant access to another participant's choices.",
     "Never retain unnecessary sensitive records; approved exception: identifiable unsealed drafts for cross-device continuity."
-  ]
+  ],
+  "purpose": "We are encouraging expression without apprehension. Anonymity is the mechanism, not the purpose. Equity is the purpose."
 }
