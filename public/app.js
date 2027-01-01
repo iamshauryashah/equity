@@ -1,3 +1,26 @@
+const purposeToggle=document.getElementById("purpose-toggle");
+const purposeDialog=document.getElementById("purpose-dialog");
+const purposeBody=document.getElementById("purpose-body");
+const purposeClose=document.getElementById("purpose-close");
+let purposeLoaded=false;
+purposeToggle.addEventListener("click",async()=>{
+  purposeDialog.showModal();
+  if(purposeLoaded)return;
+  try{
+    const response=await fetch("/principles.json",{cache:"no-store"});
+    if(!response.ok)throw new Error("Unable to load principles");
+    const data=await response.json();
+    if(!Array.isArray(data.items))throw new Error("Invalid principles");
+    const list=el("ul");
+    for(const item of data.items)list.append(el("li","",item));
+    purposeBody.replaceChildren(list);
+    purposeLoaded=true;
+  }catch{
+    purposeBody.replaceChildren(el("p","", "Purpose and Principles are temporarily unavailable. Please try again."));
+  }
+});
+purposeClose.addEventListener("click",()=>purposeDialog.close());
+purposeDialog.addEventListener("click",e=>{if(e.target===purposeDialog)purposeDialog.close()});
 const content = document.getElementById("content");
 const historyToggle = document.getElementById("history-toggle");
 const toast = document.getElementById("toast");
@@ -114,8 +137,34 @@ function optionForm(item=null){
     e.preventDefault();
     act(async()=>{
       const path=item?"/api/options/"+item.id:"/api/options";
-      await api(path,item?"PATCH":"POST",{title:title.value,description:desc.value});
-      editingId=null;formMode="none";await reload();
+      const savedTitle=title.value,savedDescription=desc.value;
+      const result=await api(path,item?"PATCH":"POST",{title:savedTitle,description:savedDescription});
+      if(!item&&state?.topic?.phase==="options"&&result.id){
+        state.options=[...(state.options||[]),{id:result.id,title:savedTitle.trim(),description:savedDescription.trim()}];
+      }
+      if(item){
+        editingId=null;await reload();
+      }else{
+        // Keep the entry form in place and focus the next title. A saved
+        // option must never require another click to add the next one.
+        title.value="";desc.value="";count.textContent="0/500 characters";
+        // Update the saved-options display without recreating the form.
+        const savedList=content.querySelector("#own-options");
+        if(savedList&&result.id){
+          if(!savedList.querySelector("h3"))savedList.append(el("h3","", "Your options"));
+          const row=el("div","option stack");
+          const top=el("div","row between wrap");
+          const words=el("div");
+          add(words,el("div","option-title",savedTitle.trim()));
+          if(savedDescription.trim())add(words,el("div","option-desc",savedDescription.trim()));
+          const controls=el("div","option-controls");
+          add(controls,button("Edit",()=>{editingId=result.id;render()},"button secondary smallbtn"),
+            button("Remove",()=>act(async()=>{await api("/api/options/"+result.id,"DELETE");await reload()}),"button minor smallbtn"));
+          add(top,words,controls);add(row,top);savedList.append(row);
+          savedList.hidden=false;
+        }
+        title.focus({preventScroll:true});
+      }
     });
   });
   return add(f,titleLabel,title,descLabel,desc,count,actions);
@@ -126,8 +175,10 @@ function renderOptions(){
   const card=panel(el("div","eyebrow","Options phase"),heading(1,t.title),
     para("Share the options you would like everyone to consider.","muted"));
   const options=state.options||[];
+  const ownOptions=el("div","stack");
+  ownOptions.id="own-options";
   if(options.length){
-    add(card,el("h3","", "Your options"));
+    add(ownOptions,el("h3","", "Your options"));
     for(const item of options){
       const opt=el("div","option stack");
       if(editingId===item.id){add(opt,optionForm(item))}
@@ -143,12 +194,13 @@ function renderOptions(){
           }),"button minor smallbtn"));
         add(top,words,controls);add(opt,top);
       }
-      add(card,opt);
+      add(ownOptions,opt);
     }
   }
+  ownOptions.hidden=!options.length;
+  add(card,ownOptions);
   if(editingId===null){
-    if(formMode==="add")add(card,el("h3","", "Add an option"),optionForm(),button("Close",()=>{formMode="none";render()},"button minor smallbtn"));
-    else add(card,button("+ Add an option",()=>{formMode="add";render()},"button secondary full"));
+    add(card,el("h3","", "Add an option"),optionForm());
   }
   add(card,add(el("div","info-line"),el("span","lock","🔒"),note("Your options are visible only to you during this phase.")));
   add(card,line());
