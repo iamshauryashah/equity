@@ -118,9 +118,9 @@ function render(){
 function renderEmpty(){
   clear();
   const box=panel();
-  box.classList.add("center");
-  add(box,journey(0),voiceIcon(),
-    button("+ Create a Topic",()=>{mode="create";render()},"button full"));
+  box.classList.add("center","home-empty");
+  add(box,journey(0),
+    button("+ Create a Topic",()=>{mode="create";render()},"button"));
   add(content,box);
 }
 function renderCreate(){
