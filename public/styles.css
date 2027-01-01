@@ -15,3 +15,6 @@
 @media(max-width:660px){.purpose-header{padding:18px 18px 12px}.purpose-body{padding:20px}}
 
 .purpose-statement{padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid #ebe7f2}.purpose-body h3{color:#6357a3;margin-bottom:14px}.purpose-statement p{margin:0 0 10px;line-height:1.55}.purpose-lead{font-size:20px;font-weight:650}.purpose-emphasis{font-weight:750;color:#514583}
+
+/* Decision journey: informational, never navigational. */
+.journey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0;margin:0 0 12px;position:relative;gap:8px;text-align:center}.journey:before{content:"";position:absolute;left:16.67%;right:16.67%;top:14px;height:2px;background:#ded9e7}.journey-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;line-height:1.4;color:#686476}.journey-marker{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e8e4ef;color:#514583;font-weight:650}.journey-step.active{color:#6357a3;font-weight:700}.journey-step.active .journey-marker,.journey-step.past .journey-marker{background:#6357a3;color:white}.journey-label{max-width:150px}.journey-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media(max-width:450px){.journey-step{font-size:12px}.journey{gap:5px}}
