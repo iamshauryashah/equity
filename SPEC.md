@@ -87,3 +87,7 @@ We are encouraging expression without apprehension. Anonymity is the mechanism, 
 
 ## Decision journey indicator
 - Informational, non-navigable three-stage indicator: Bring a topic to the table (creation); Share perspectives (options); Reach an equitable decision (voting and waiting for ballots). Completed results show all three stages checked. Cancelled topics do not show a completed journey.
+
+## Collective results mosaic
+
+Completed Topics display a directly labeled mosaic of equal-sized vote dots, with option-specific colors used only for aggregate results. Each option includes its title, description if present, count and percentage, including zero-vote options. All tied top options receive the Most preferred label. The completed journey is followed by “Your voice counts!” and “Everyone has had their opportunity to be heard.” before the Topic and mosaic. Colors do not encode participant identities or voting choices before completion.
