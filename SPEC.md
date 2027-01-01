@@ -84,3 +84,6 @@ We are encouraging expression without apprehension. Anonymity is the mechanism, 
 - Do not log vote selections or provide analytics capturing them.
 - DB operators, backups, historical snapshots, and very small participant groups may expose inferable information. Post-seal anonymity is *data-level*, not cryptographic. Recovery retention must be documented and controlled.
 - Test anonymous/nonadmin access, all Topic and phase rules, concurrent actions, duplicate sealing, cross-device drafts, cancellation and completed history before deploying.
+
+## Decision journey indicator
+- Informational, non-navigable three-stage indicator: Bring a topic to the table (creation); Share perspectives (options); Reach an equitable decision (voting and waiting for ballots). Completed results show all three stages checked. Cancelled topics do not show a completed journey.
