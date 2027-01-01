@@ -58,15 +58,19 @@ async function readPrinciples(request,env){
     const start=lines.findIndex(line=>/^## Purpose and principles\s*$/i.test(line.trim()));
     if(start<0)throw new Error("Principles section missing");
     const items=[];
+    let purpose="",inPurpose=false;
     for(let i=start+1;i<lines.length;i++){
       if(/^##\s/.test(lines[i]))break;
+      if(/^### Our Purpose\s*$/i.test(lines[i])){inPurpose=true;continue;}
+      if(/^###\s/.test(lines[i])){inPurpose=false;continue;}
+      if(inPurpose&&lines[i].trim())purpose+=(purpose?" ":"")+lines[i].trim();
       if(lines[i].startsWith("- ")){
         const principle=lines[i].slice(2).trim().replace(/^“|”$/g,"");
         if(principle)items.push(principle);
       }
     }
-    if(!items.length)throw new Error("Empty principles section");
-    return json({title:"Purpose and Principles",items});
+    if(!items.length||!purpose)throw new Error("Empty principles section");
+    return json({title:"Purpose and Principles",purpose,items});
   }catch{
     if(!env.ASSETS)return fail("Principles temporarily unavailable",503);
     const fallback=await env.ASSETS.fetch(new Request(new URL("/principles.json",request.url)));
