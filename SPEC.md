@@ -65,7 +65,7 @@ We are encouraging expression without apprehension. Anonymity is the mechanism, 
 
 ## User experience and identity
 - Primary name EquiVoice, tagline “Speak Freely. Decide with Equity.”
-- Homepage empty state exact copy: “Bring a topic to the table, share perspectives and reach an equitable decision.”
+- Homepage empty state uses the three-stage decision journey indicator instead of repeating its wording in a separate paragraph.
 - If an open Topic exists, show it first; Past Topics always accessible.
 - Tile on the Shaurya's Websites landing page is Admin-only, with same copy, branding and three-dot emblem; navigation square likewise.
 - Violet primary (#8075BA, deep #6357A3); complementary muted sage (#8C9E91), warm sand (#C2A58D), slate blue (#8796A8), dusty mauve (#B4A2AA) and neutral surfaces.
