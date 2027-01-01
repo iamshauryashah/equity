@@ -14,9 +14,7 @@ purposeToggle.addEventListener("click",async()=>{
     const list=el("ul");
     for(const item of data.items)list.append(el("li","",item));
     const purpose=el("section","purpose-statement");
-    const sentences=data.purpose.match(/[^.!?]+[.!?]*/g)||[data.purpose];
-    purpose.append(heading(3,"Our Purpose"));
-    sentences.forEach((sentence,index)=>purpose.append(el("p",index===0?"purpose-lead":index===sentences.length-1?"purpose-emphasis":"",sentence.trim())));
+    purpose.append(heading(3,"Our Purpose"),el("p","",data.purpose));
     purposeBody.replaceChildren(purpose,heading(3,"Our Guiding Principles"),list);
     purposeLoaded=true;
   }catch{
