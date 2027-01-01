@@ -349,21 +349,21 @@ async function loadHistory(){
   const result=await api("/api/history");archive=result.topics||[];render();
 }
 function resultRows(topic){
-  const results=el("div"),options=topic.options||[];
-  const total=topic.participants*3,top=options.length?options[0].votes:-1;
-  for(const option of options){
-    const row=el("div","result stack");
-    const title=el("div","row between wrap");
-    add(title,el("strong","",option.title));
-    if(option.votes===top)add(title,el("span","pill","Most preferred"));
-    add(row,title);
-    if(option.description)add(row,el("div","option-desc",option.description));
-    const totals=el("div","row between wrap");
-    const dots=el("div","dots small-dots");
-    for(let n=0;n<option.votes;n++)dots.append(el("span","dot"));
-    add(totals,dots,el("span","count",option.votes+" "+(option.votes===1?"vote":"votes")+" · "+(total?(option.votes/total*100).toFixed(1):"0")+"%"));
-    add(row,totals);results.append(row);
-  }
+  const options=topic.options||[],total=topic.participants*3;
+  const top=Math.max(0,...options.map(o=>o.votes));
+  const results=el("div","result-mosaic");
+  const palette=["violet","sage","sand","slate","mauve"];
+  options.forEach((option,i)=>{
+    const row=el("section","mosaic-tile mosaic-"+palette[i%palette.length]+(i===0&&options.length%2===1?" mosaic-wide":""));
+    const dots=el("div","mosaic-dots");
+    dots.setAttribute("aria-hidden","true");
+    for(let n=0;n<option.votes;n++)dots.append(el("span","mosaic-dot"));
+    const info=el("div","mosaic-info");
+    add(info,el("h3","mosaic-title",option.title),el("div","mosaic-percent",(total?(option.votes/total*100).toFixed(1):"0.0")+"%"),el("div","mosaic-count",option.votes+" "+(option.votes===1?"vote":"votes")));
+    if(top>0&&option.votes===top)add(info,el("span","mosaic-preferred","Most preferred"));
+    if(option.description)add(info,el("div","option-desc",option.description));
+    add(row,dots,info);results.append(row);
+  });
   return results;
 }
 function renderHistory(){
@@ -382,7 +382,7 @@ function renderHistory(){
     if(expandedId===t.id&&expandedDetail){
       const detail=el("div","detail stack");
       if(t.phase==="completed"){
-        add(detail,journey(3),note(t.participants+" participants · "+(t.participants*3)+" votes"),resultRows(expandedDetail));
+        add(detail,journey(3),add(el("div","mosaic-celebration"),heading(2,"Your voice counts!"),para("Everyone has had their opportunity to be heard.")),el("div","mosaic-topic",t.title),note(t.participants+" participants · "+(t.participants*3)+" votes"),resultRows(expandedDetail));
       }else add(detail,note("Cancelled by collective consent."));
       entry.append(detail);
     }
