@@ -7,7 +7,11 @@
 <a class="brand" href="/" aria-label="EquiVoice home"><svg class="logo" viewBox="0 0 100 85" aria-hidden="true"><circle cx="30" cy="28" r="17" fill="#8C9E91"/><circle cx="70" cy="28" r="17" fill="#C2A58D"/><circle cx="50" cy="60" r="17" fill="#8075BA"/></svg><span><strong>EquiVoice</strong><small>Speak Freely. Decide with Equity.</small></span></a>
 <button type="button" id="history-toggle" class="text-button">Past Topics</button></header>
 <main id="content" class="main" tabindex="-1"><div class="center loading">Loading EquiVoice…</div></main>
-<footer><a href="https://github.com/iamshauryashah/equity/blob/main/SPEC.md" target="_blank" rel="noopener noreferrer">About EquiVoice &amp; privacy</a></footer>
+<footer><button type="button" id="purpose-toggle" class="footer-link" aria-haspopup="dialog">Purpose and Principles</button></footer>
+<dialog id="purpose-dialog" class="purpose-dialog" aria-labelledby="purpose-title">
+  <div class="purpose-header"><h2 id="purpose-title">Purpose and Principles</h2><button type="button" class="purpose-close" id="purpose-close" aria-label="Close Purpose and Principles">×</button></div>
+  <div id="purpose-body" class="purpose-body"><p>Loading principles…</p></div>
+</dialog>
 </div><div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
 <script defer src="/app.js"></script><script defer data-account-theme="light" data-account-accent="#8075BA" src="https://auth.shauryaswebsites.com/widget.js"></script>
 <script defer data-nav-theme="light" data-nav-accent="#8075BA" src="https://navigation.shauryaswebsites.com/launcher.js"></script>
