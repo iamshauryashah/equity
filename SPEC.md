@@ -66,6 +66,8 @@ Approved by the product owner, December 2026. The product name is EquiVoice and 
 - Violet primary (#8075BA, deep #6357A3); complementary muted sage (#8C9E91), warm sand (#C2A58D), slate blue (#8796A8), dusty mauve (#B4A2AA) and neutral surfaces.
 - Voting dots stay identical and neutral even when option illustrations use a diverse palette.
 - No implementation-details notice about draft persistence inside voting. More technical privacy disclosures belong in separate privacy documentation.
+- Option entry is continuous: the add form remains visible, saving clears the inputs and restores focus to the title, and previously added options remain editable without reopening the form.
+- The footer opens an in-app “Purpose and Principles” dialog. Its contents come from this document's “Purpose and principles” section on GitHub, with a checked-in fallback, without navigating users away from EquiVoice.
 - Shared central login, navigation launcher and feedback widget, inheriting EquiVoice's host palette. Feedback must never automatically capture private option or ballot fields.
 - Accessible keyboard/touch/screen-reader operation, responsive layout and reduced motion.
 
