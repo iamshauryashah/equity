@@ -2,8 +2,13 @@
 Approved by the product owner, December 2026. The product name is EquiVoice and the production address is https://equity.shauryaswebsites.com.
 
 ## Purpose and principles
+
+### Our Purpose
+
+We are encouraging expression without apprehension. Anonymity is the mechanism, not the purpose. Equity is the purpose.
+
+### Our Guiding Principles
 - “Everyone should feel empowered to express their preferences, and no one should be disadvantaged by who they are when a collective decision is made.”
-- “We are encouraging expression without apprehension. Anonymity is the mechanism, not the purpose. Equity is the purpose.”
 - Constitution-inspired respect for freedom of expression, equal protection and individual liberty.
 - Celebrate expression, not outcomes. Every participant's voice matters independently of the outcome.
 - Inclusive participation over speed; no deadlines, forced completion, vote delegation or unilateral overrides.
