@@ -92,6 +92,19 @@ function voiceIcon(size=118){
   });
   return svg;
 }
+function journey(stage){
+  const nav=el("ol","journey");
+  nav.setAttribute("aria-label","Decision journey");
+  ["Bring a topic to the table","Share perspectives","Reach an equitable decision"].forEach((label,i)=>{
+    const item=el("li","journey-step"+(i<stage?" past":i===stage?" active":""));
+    if(i===stage)item.setAttribute("aria-current","step");
+    const marker=el("span","journey-marker",i<stage?"✓":String(i+1));
+    marker.setAttribute("aria-hidden","true");
+    item.append(marker,el("span","journey-label",label),el("span","journey-sr",i<stage?" completed":i===stage?" current":" upcoming"));
+    nav.append(item);
+  });
+  return nav;
+}
 function clear(){content.replaceChildren()}
 function render(){
   if(mode==="history"){renderHistory();return}
@@ -99,14 +112,14 @@ function render(){
   if(mode==="create"){renderCreate();return}
   if(!state){clear();add(content,panel(para("Loading EquiVoice…","center muted")));return}
   if(!state.topic){renderEmpty();return}
-  if(!state.eligible){clear();add(content,panel(heading(1,state.topic.title),para("This Topic is already underway.","muted"),para("You'll be able to participate in the next Topic."),progress(state.topic.completed,state.topic.participants,"Giving everyone an opportunity to be heard.")));return}
+  if(!state.eligible){clear();add(content,panel(journey(state.topic.phase==="options"?1:2),heading(1,state.topic.title),para("This Topic is already underway.","muted"),para("You'll be able to participate in the next Topic."),progress(state.topic.completed,state.topic.participants,"Giving everyone an opportunity to be heard.")));return}
   if(state.topic.phase==="options")renderOptions();else renderBallot();
 }
 function renderEmpty(){
   clear();
   const box=panel();
   box.classList.add("center");
-  add(box,voiceIcon(),para("Bring a topic to the table, share perspectives and reach an equitable decision.","empty-copy"),
+  add(box,journey(0),voiceIcon(),para("Bring a topic to the table, share perspectives and reach an equitable decision.","empty-copy"),
     button("+ Create a Topic",()=>{mode="create";render()},"button full"));
   add(content,box);
 }
@@ -122,7 +135,7 @@ function renderCreate(){
     mode="home";await reload();
   })});
   add(form,label,input,note("Once published, the Topic cannot be edited."),submit);
-  add(content,panel(heading(1,"Create a Topic"),form,button("Back",()=>{mode="home";render()},"button minor")));
+  add(content,panel(journey(0),heading(1,"Create a Topic"),form,button("Back",()=>{mode="home";render()},"button minor")));
   input.focus();
 }
 function optionForm(item=null){
@@ -174,7 +187,7 @@ function optionForm(item=null){
 function renderOptions(){
   clear();
   const t=state.topic;
-  const card=panel(el("div","eyebrow","Options phase"),heading(1,t.title),
+  const card=panel(journey(1),el("div","eyebrow","Options phase"),heading(1,t.title),
     para("Share the options you would like everyone to consider.","muted"));
   const options=state.options||[];
   const ownOptions=el("div","stack");
@@ -255,7 +268,7 @@ function dotButton(option,index){
 function renderBallot(){
   clear();const t=state.topic;
   if(state.completed){
-    add(content,panel(heading(1,t.title),add(el("div","message stack"),
+    add(content,panel(journey(2),heading(1,t.title),add(el("div","message stack"),
       el("div","check","✓"),heading(2,"Your voice counts!"),
       para("You've expressed what matters to you. Thank you for being part of this decision."),
       note("Your votes have been counted anonymously.")),
@@ -263,7 +276,7 @@ function renderBallot(){
     return;
   }
   const remaining=3-countAllocated();
-  const card=panel(el("div","eyebrow","Voting phase"),heading(1,t.title),
+  const card=panel(journey(2),el("div","eyebrow","Voting phase"),heading(1,t.title),
     para("Every vote is a dot. Every dot counts. Place your three dots wherever your preferences lie."));
   const pool=el("div","dot-pool");
   const dots=el("div","dots");
@@ -323,7 +336,7 @@ function cancellationSection(){
 }
 function renderSealed(){
   clear();
-  add(content,panel(add(el("div","message stack"),el("div","check","✓"),
+  add(content,panel(journey(state?.topic?2:3),add(el("div","message stack"),el("div","check","✓"),
     heading(1,"Your voice counts!"),
     para("You've expressed what matters to you. Thank you for being part of this decision."),
     note("Your votes have been counted anonymously.")),
@@ -369,7 +382,7 @@ function renderHistory(){
     if(expandedId===t.id&&expandedDetail){
       const detail=el("div","detail stack");
       if(t.phase==="completed"){
-        add(detail,note(t.participants+" participants · "+(t.participants*3)+" votes"),resultRows(expandedDetail));
+        add(detail,journey(3),note(t.participants+" participants · "+(t.participants*3)+" votes"),resultRows(expandedDetail));
       }else add(detail,note("Cancelled by collective consent."));
       entry.append(detail);
     }
