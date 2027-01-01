@@ -257,7 +257,7 @@ export default {
         return fail("Endpoint not found",404);
       }
       if(!["GET","HEAD"].includes(method))return fail("Method not allowed",405);
-      const safePaths=new Set(["/","/index.html","/app.js","/styles.css","/favicon.svg"]);
+      const safePaths=new Set(["/","/index.html","/app.js","/styles.css","/favicon.svg","/principles.json"]);
       if(!safePaths.has(url.pathname))return fail("Not found",404);
       if(!env.ASSETS)return fail("Static assets unavailable",503);
       const response=await env.ASSETS.fetch(request);
