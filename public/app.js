@@ -10,10 +10,14 @@ purposeToggle.addEventListener("click",async()=>{
     const response=await fetch("/api/principles",{cache:"no-store"});
     if(!response.ok)throw new Error("Unable to load principles");
     const data=await response.json();
-    if(!Array.isArray(data.items))throw new Error("Invalid principles");
+    if(typeof data.purpose!=="string"||!Array.isArray(data.items))throw new Error("Invalid principles");
     const list=el("ul");
     for(const item of data.items)list.append(el("li","",item));
-    purposeBody.replaceChildren(list);
+    const purpose=el("section","purpose-statement");
+    const sentences=data.purpose.match(/[^.!?]+[.!?]*/g)||[data.purpose];
+    purpose.append(heading(3,"Our Purpose"));
+    sentences.forEach((sentence,index)=>purpose.append(el("p",index===0?"purpose-lead":index===sentences.length-1?"purpose-emphasis":"",sentence.trim())));
+    purposeBody.replaceChildren(purpose,heading(3,"Our Guiding Principles"),list);
     purposeLoaded=true;
   }catch{
     purposeBody.replaceChildren(el("p","", "Purpose and Principles are temporarily unavailable. Please try again."));
