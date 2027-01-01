@@ -7,7 +7,7 @@ purposeToggle.addEventListener("click",async()=>{
   purposeDialog.showModal();
   if(purposeLoaded)return;
   try{
-    const response=await fetch("/principles.json",{cache:"no-store"});
+    const response=await fetch("/api/principles",{cache:"no-store"});
     if(!response.ok)throw new Error("Unable to load principles");
     const data=await response.json();
     if(!Array.isArray(data.items))throw new Error("Invalid principles");
@@ -198,10 +198,10 @@ function renderOptions(){
     }
   }
   ownOptions.hidden=!options.length;
-  add(card,ownOptions);
   if(editingId===null){
     add(card,el("h3","", "Add an option"),optionForm());
   }
+  add(card,ownOptions);
   add(card,add(el("div","info-line"),el("span","lock","🔒"),note("Your options are visible only to you during this phase.")));
   add(card,line());
   if(state.completed){
